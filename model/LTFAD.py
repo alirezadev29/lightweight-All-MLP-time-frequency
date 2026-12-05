@@ -5,6 +5,8 @@ import torch.nn.functional as F
 from torch.nn.functional import dropout
 from torch.nn.functional import relu
 
+from model.graph_conv import GraphFeatureFusion
+
 def complex_relu(input):
     return relu(input.real).type(torch.complex64)+1j*relu(input.imag).type(torch.complex64)
 
@@ -27,10 +29,12 @@ class MLP(nn.Module):
         return x
 
 class LTFAD(nn.Module):
-    def __init__(self, win_size,d_model=256, local_size=[3, 5, 7],global_size=[3,5,7], channel=55,dropout=0.05, output_attention=True):
+    def __init__(self, win_size,d_model=256, local_size=[3, 5, 7],global_size=[3,5,7], channel=55,dropout=0.05, output_attention=True,
+                 use_graph=True, graph_mode='sensor', graph_gate=1.0):
         super(LTFAD, self).__init__()
         self.output_attention = output_attention
         self.local_size = local_size
+        self.global_size = global_size
         self.channel = channel
         self.win_size = win_size
         self.mlp_size = nn.ModuleList(
@@ -79,7 +83,25 @@ class LTFAD(nn.Module):
         self.d_model = d_model
         self.dropout = nn.Dropout(dropout)
 
+        # ------------------------------------------------------------------
+        # Innovation #1: sparse graph correlation between channels / window
+        # positions.  Only a few hundred / few thousand extra parameters.
+        # ------------------------------------------------------------------
+        self.use_graph = bool(use_graph)
+        self.graph_mode = graph_mode
+        if self.use_graph:
+            self.graph = GraphFeatureFusion(local_size=self.local_size,
+                                            global_size=self.global_size,
+                                            num_channels=channel,
+                                            mode=graph_mode,
+                                            gate=graph_gate)
+        else:
+            self.graph = None
 
+    def graph_parameter_count(self):
+        if self.graph is None:
+            return 0
+        return sum(p.numel() for p in self.graph.parameters() if p.requires_grad)
 
     def FreMLP(self, x, r, i, rb, ib):
         """
@@ -129,18 +151,26 @@ class LTFAD(nn.Module):
         return x
 
 
-    def forward(self, in_size,in_num):
+    def forward(self, in_size,in_num, adj=None):
         local_mean = []
         global_mean = []
         local_mean_1 = []
         global_mean_1 = []
         B, L, M, _ = in_size[0].shape
+        graph_on = self.use_graph and self.graph is not None and adj is not None
 
         #time
         for index, localsize in enumerate(self.local_size):
             x_local, x_global = in_size[index], in_num[index]  # B L M N
+            if graph_on:
+                # graph features added to the MLP *inputs* (temporal mode only)
+                x_local, x_global = self.graph.prepare(index, x_local, x_global, adj)
             x_local = self.mlp_size[index](x_local)
             x_global = self.mlp_num[index](x_global)
+            if graph_on:
+                # graph features added to the MLP *outputs* (sensor mode only)
+                x_local, x_global = self.graph.merge(index, in_size[index], in_num[index],
+                                                     x_local, x_global, adj, freq=False)
 
             local_mean.append(x_local), global_mean.append(x_global)
 
@@ -150,9 +180,17 @@ class LTFAD(nn.Module):
         #freq
         for index, localsize in enumerate(self.local_size):
             # B L M N -> B M L N
-            x_local, x_global = in_size[index].permute(0, 2, 1, 3), in_num[index].permute(0, 2, 1, 3)
-            x_local = self.MLP_temporal_size(x_local, L, index)
-            x_global = self.MLP_temporal_num(x_global, L, index)
+            x_local, x_global = in_size[index], in_num[index]
+            if graph_on:
+                x_local, x_global = self.graph.prepare(index, x_local, x_global, adj)
+            x_local = self.MLP_temporal_size(x_local.permute(0, 2, 1, 3), L, index)
+            x_global = self.MLP_temporal_num(x_global.permute(0, 2, 1, 3), L, index)
+            if graph_on:
+                x_local, x_global = self.graph.merge(
+                    index,
+                    in_size[index].permute(0, 2, 1, 3),
+                    in_num[index].permute(0, 2, 1, 3),
+                    x_local, x_global, adj, freq=True)
 
             local_mean_1.append(x_local.permute(0,2,1,3)), global_mean_1.append(x_global.permute(0,2,1,3))
 
@@ -162,5 +200,3 @@ class LTFAD(nn.Module):
             return local_mean, global_mean,local_mean_1, global_mean_1
         else:
             return None
-
-

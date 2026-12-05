@@ -15,9 +15,6 @@ def set_seed(seed):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-# setting seed
-set_seed(42)
-
 class Logger(object):
     def __init__(self, filename='default.log', add_flag=True, stream=sys.stdout):
         self.terminal = stream
@@ -51,8 +48,8 @@ def main(config):
         mkdir(config.model_save_path)
     solver = Solver(vars(config))
     if config.mode == 'train':
-        solver.train()
-        solver.test()
+        # Solver.run() performs the full training loop and calls self.test() at the end
+        solver.run()
     if config.mode == 'test':
         solver.test()
 
@@ -62,6 +59,9 @@ if __name__ == '__main__':
 
     def list_type(arg):
         return [int(item) for item in arg.split(',')]
+
+    def str2bool(arg):
+        return str(arg).lower() in ('1', 'true', 'yes', 'y', 'on')
 
     parser = argparse.ArgumentParser()
 
@@ -74,10 +74,11 @@ if __name__ == '__main__':
     parser.add_argument('--num_epochs', type=int, default=3)
     parser.add_argument('--r', type=float, default=0.5)
     parser.add_argument('--d_model', type=int, default=128)
+    parser.add_argument('--seed', type=int, default=42, help='random seed')
 
 
     parser.add_argument('--lr', type=float, default=1e-4)
-    parser.add_argument('--use_gpu', type=bool, default=True, help='use gpu')
+    parser.add_argument('--use_gpu', type=str2bool, default=False, help='use gpu (CPU-only by default)')
     parser.add_argument('--gpu', type=int, default=0, help='gpu')
     parser.add_argument('--use_multi_gpu', action='store_true', help='use multiple gpus', default=True)
     parser.add_argument('--devices', type=str, default='0,1,2,3',help='device ids of multile gpus')
@@ -89,10 +90,29 @@ if __name__ == '__main__':
     parser.add_argument('--mode', type=str, default='train', choices=['train', 'test'])
     parser.add_argument('--data_path', type=str, default='dataset')
     parser.add_argument('--model_save_path', type=str, default='checkpoints')
+    # ---- Sparse Graph Correlation (idea #1) ----
+    parser.add_argument('--use_graph', type=str2bool, default=True,
+                        help='enable the sparse correlation graph branch (0 to reproduce the baseline)')
+    parser.add_argument('--graph_mode', type=str, default='auto',
+                        choices=['auto', 'sensor', 'temporal', 'off'],
+                        help="auto: sensor if input_c>1 else temporal; off: no graph")
+    parser.add_argument('--graph_threshold', type=float, default=0.5,
+                        help='|Pearson r| / |autocorrelation| below this value is removed (sparsity)')
+    parser.add_argument('--graph_gate', type=float, default=1.0,
+                        help='initial value of the learnable gate of the graph residual')
+    parser.add_argument('--graph_abs', type=int, default=1, choices=[0, 1],
+                        help='1: use |correlation| as edge weight (negative edges become positive)')
+    parser.add_argument('--graph_self_loops', type=int, default=1, choices=[0, 1],
+                        help='1: add the identity matrix (A <- A + I)')
+    parser.add_argument('--graph_norm', type=int, default=1, choices=[0, 1],
+                        help='1: symmetric normalisation D^-1/2 (A+I) D^-1/2')
+    parser.add_argument('--graph_k', type=int, default=0,
+                        help='Top-k sparsification: keep only top-k strongest edges per sensor (0 = use threshold)')
 
 
 
     config = parser.parse_args()
+    set_seed(config.seed)
     args = vars(config)
     config.local_size = [int(index) for index in config.local_size]
 

@@ -1,0 +1,43 @@
+
+
+
+2026-11-29 08:52:41
+================ Hyperparameters ===============
+anormly_ratio: 0.3
+batch_size: 128
+d_model: 128
+data_path: SKAB
+dataset: SKAB
+devices: 0,1,2,3
+global_size: [13]
+gpu: 0
+index: 137
+input_c: 8
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 2
+output_c: 8
+r: 0.1
+use_gpu: False
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Epoch: 1, Cost train_time: 140.721s 
+Epoch: 2, Cost train_time: 125.982s 
+anormly_ratio 0.3
+Threshold : 0.989802526116373
+pa_accuracy           : 0.9261
+pa_precision          : 0.9907
+pa_recall             : 0.7980
+pa_f_score            : 0.8840
+MCC_score             : 0.8411
+Affiliation precision : 0.5723
+Affiliation recall    : 0.8439
+R_AUC_ROC             : 0.8682
+R_AUC_PR              : 0.9171
+VUS_ROC               : 0.8670
+VUS_PR                : 0.9164
+Accuracy : 0.9261, Precision : 0.9907, Recall : 0.7980, F-score : 0.8840 

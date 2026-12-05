@@ -626,6 +626,13 @@ def get_loader_segment(index, data_path, batch_size, win_size=100, step=100, mod
         dataset = SKABSegLoader(data_path, win_size, 1, mode)
     elif (dataset == 'Bearing'):
         dataset = BearingSegLoader(data_path, win_size, 1, mode)
+    else:
+        # Without this guard ``dataset`` stays a plain string and DataLoader
+        # happily iterates its characters -> "too many values to unpack".
+        raise ValueError(
+            "Unknown dataset '{}'. Expected one of: Dodgers, ECG, GECCO, PSM, "
+            "Genesis, MSL, NAB, PUMP, SensorScope, SWaT, WaDi, SVDB, SKAB, "
+            "Bearing.".format(dataset))
 
     shuffle = False
     if mode == 'train':

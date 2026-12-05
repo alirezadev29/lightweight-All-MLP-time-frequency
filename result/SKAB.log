@@ -1,0 +1,56 @@
+
+
+
+2026-11-29 14:07:36
+================ Hyperparameters ===============
+anormly_ratio: 0.98
+batch_size: 128
+d_model: 128
+data_path: SKAB
+dataset: SKAB
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 1.0
+graph_k: 0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Extracting data for Graph Correlation...
+Sparse graph correlation: ENABLED (mode=temporal, threshold=0.5)
+Adjacency 0: shape=(8, 8), non-zeros=8 (12.5% dense)
+Parameters: total=16189  graph=1  base=16188
+Epoch: 1, Cost train_time: 148.578s 
+Epoch: 2, Cost train_time: 148.054s 
+Epoch: 3, Cost train_time: 152.216s 
+anormly_ratio 0.98
+Threshold : 0.37290724650025386
+pa_accuracy           : 0.9931
+pa_precision          : 0.9809
+pa_recall             : 1.0000
+pa_f_score            : 0.9903
+MCC_score             : 0.9851
+Affiliation precision : 0.5489
+Affiliation recall    : 0.9303
+R_AUC_ROC             : 0.9508
+R_AUC_PR              : 0.9645
+VUS_ROC               : 0.9532
+VUS_PR                : 0.9664
+Accuracy : 0.9931, Precision : 0.9809, Recall : 1.0000, F-score : 0.9903 

@@ -1,0 +1,394 @@
+
+
+
+2026-11-29 12:50:32
+================ Hyperparameters ===============
+anormly_ratio: 0.5
+batch_size: 128
+d_model: 128
+data_path: SVDB
+dataset: SVDB
+devices: 0,1,2,3
+global_size: [60]
+gpu: 0
+graph_abs: 1
+graph_gate: 1.0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [20]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.3
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 105
+====================  Train  ===================
+Extracting data for Graph Correlation...
+Sparse graph correlation: ENABLED (mode=temporal, threshold=0.5)
+Adjacency 0: shape=(1, 1), non-zeros=1 (100.0% dense)
+Parameters: total=62449  graph=1  base=62448
+Epoch: 1, Cost train_time: 291.809s 
+
+
+
+2026-11-29 12:59:50
+================ Hyperparameters ===============
+anormly_ratio: 0.98
+batch_size: 128
+d_model: 128
+data_path: SVDB
+dataset: dataset
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 1.0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Epoch: 2, Cost train_time: 272.371s 
+
+
+
+2026-11-29 13:16:01
+================ Hyperparameters ===============
+anormly_ratio: 0.98
+batch_size: 128
+d_model: 128
+data_path: SVDB
+dataset: SVDB
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 1.0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Extracting data for Graph Correlation...
+Sparse graph correlation: ENABLED (mode=temporal, threshold=0.5)
+Adjacency 0: shape=(1, 1), non-zeros=1 (100.0% dense)
+Parameters: total=16189  graph=1  base=16188
+Epoch: 1, Cost train_time: 186.328s 
+Epoch: 2, Cost train_time: 181.655s 
+
+
+
+2026-11-29 13:44:55
+================ Hyperparameters ===============
+anormly_ratio: 0.98
+batch_size: 128
+d_model: 128
+data_path: SVDB
+dataset: SVDB
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 1.0
+graph_k: 0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Extracting data for Graph Correlation...
+Sparse graph correlation: ENABLED (mode=temporal, threshold=0.5)
+Adjacency 0: shape=(1, 1), non-zeros=1 (100.0% dense)
+Parameters: total=16189  graph=1  base=16188
+Epoch: 1, Cost train_time: 187.623s 
+Epoch: 2, Cost train_time: 189.771s 
+Epoch: 3, Cost train_time: 188.452s 
+anormly_ratio 0.98
+Threshold : 0.3277948910892009
+pa_accuracy           : 0.9862
+pa_precision          : 0.5786
+pa_recall             : 0.8582
+pa_f_score            : 0.6912
+MCC_score             : 0.6983
+Affiliation precision : 0.6988
+Affiliation recall    : 0.8469
+R_AUC_ROC             : 0.8262
+R_AUC_PR              : 0.6263
+VUS_ROC               : 0.8344
+VUS_PR                : 0.6345
+Accuracy : 0.9862, Precision : 0.5786, Recall : 0.8582, F-score : 0.6912 
+
+
+
+2026-12-05 07:39:04
+================ Hyperparameters ===============
+anormly_ratio: 0.95
+batch_size: 128
+d_model: 128
+data_path: SVDB
+dataset: SVDB
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 0.0
+graph_k: 0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Extracting data for Graph Correlation...
+Sparse graph correlation: ENABLED (mode=temporal, threshold=0.5)
+Adjacency 0: shape=(1, 1), non-zeros=1 (100.0% dense)
+Parameters: total=16189  graph=1  base=16188
+Epoch: 1, Cost train_time: 158.337s 
+Epoch: 2, Cost train_time: 154.769s 
+Epoch: 3, Cost train_time: 158.857s 
+anormly_ratio 0.95
+Threshold : 0.1685861913636322
+pa_accuracy           : 0.9856
+pa_precision          : 0.5667
+pa_recall             : 0.8582
+pa_f_score            : 0.6826
+MCC_score             : 0.6908
+Affiliation precision : 0.7077
+Affiliation recall    : 0.8497
+R_AUC_ROC             : 0.8263
+R_AUC_PR              : 0.6211
+VUS_ROC               : 0.8343
+VUS_PR                : 0.6289
+Accuracy : 0.9856, Precision : 0.5667, Recall : 0.8582, F-score : 0.6826 
+
+
+
+2026-12-05 07:49:13
+================ Hyperparameters ===============
+anormly_ratio: 0.97
+batch_size: 128
+d_model: 128
+data_path: SVDB
+dataset: SVDB
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 0.0
+graph_k: 0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Extracting data for Graph Correlation...
+Sparse graph correlation: ENABLED (mode=temporal, threshold=0.5)
+Adjacency 0: shape=(1, 1), non-zeros=1 (100.0% dense)
+Parameters: total=16189  graph=1  base=16188
+Epoch: 1, Cost train_time: 160.501s 
+Epoch: 2, Cost train_time: 150.734s 
+Epoch: 3, Cost train_time: 156.360s 
+anormly_ratio 0.97
+Threshold : 0.1647256223350762
+pa_accuracy           : 0.9854
+pa_precision          : 0.5618
+pa_recall             : 0.8582
+pa_f_score            : 0.6790
+MCC_score             : 0.6877
+Affiliation precision : 0.7070
+Affiliation recall    : 0.8497
+R_AUC_ROC             : 0.8262
+R_AUC_PR              : 0.6186
+VUS_ROC               : 0.8342
+VUS_PR                : 0.6264
+Accuracy : 0.9854, Precision : 0.5618, Recall : 0.8582, F-score : 0.6790 
+
+
+
+2026-12-05 07:59:08
+================ Hyperparameters ===============
+anormly_ratio: 0.98
+batch_size: 128
+d_model: 128
+data_path: SVDB
+dataset: SVDB
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 0.0
+graph_k: 0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Extracting data for Graph Correlation...
+Sparse graph correlation: ENABLED (mode=temporal, threshold=0.5)
+Adjacency 0: shape=(1, 1), non-zeros=1 (100.0% dense)
+Parameters: total=16189  graph=1  base=16188
+Epoch: 1, Cost train_time: 153.890s 
+Epoch: 2, Cost train_time: 156.702s 
+Epoch: 3, Cost train_time: 155.518s 
+anormly_ratio 0.98
+Threshold : 0.16287076218426227
+pa_accuracy           : 0.9852
+pa_precision          : 0.5596
+pa_recall             : 0.8582
+pa_f_score            : 0.6774
+MCC_score             : 0.6863
+Affiliation precision : 0.7075
+Affiliation recall    : 0.8497
+R_AUC_ROC             : 0.8261
+R_AUC_PR              : 0.6175
+VUS_ROC               : 0.8342
+VUS_PR                : 0.6253
+Accuracy : 0.9852, Precision : 0.5596, Recall : 0.8582, F-score : 0.6774 
+
+
+
+2026-12-05 08:08:59
+================ Hyperparameters ===============
+anormly_ratio: 0.99
+batch_size: 128
+d_model: 128
+data_path: SVDB
+dataset: SVDB
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 0.0
+graph_k: 0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Extracting data for Graph Correlation...
+Sparse graph correlation: ENABLED (mode=temporal, threshold=0.5)
+Adjacency 0: shape=(1, 1), non-zeros=1 (100.0% dense)
+Parameters: total=16189  graph=1  base=16188
+Epoch: 1, Cost train_time: 144.965s 
+Epoch: 2, Cost train_time: 144.533s 
+Epoch: 3, Cost train_time: 144.773s 
+anormly_ratio 0.99
+Threshold : 0.16099833593666601
+pa_accuracy           : 0.9852
+pa_precision          : 0.5587
+pa_recall             : 0.8582
+pa_f_score            : 0.6768
+MCC_score             : 0.6858
+Affiliation precision : 0.7076
+Affiliation recall    : 0.8497
+R_AUC_ROC             : 0.8261
+R_AUC_PR              : 0.6171
+VUS_ROC               : 0.8341
+VUS_PR                : 0.6249
+Accuracy : 0.9852, Precision : 0.5587, Recall : 0.8582, F-score : 0.6768 

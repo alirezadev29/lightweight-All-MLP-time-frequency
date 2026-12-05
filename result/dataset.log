@@ -1,0 +1,208 @@
+
+
+
+2026-11-29 12:05:23
+================ Hyperparameters ===============
+anormly_ratio: 0.98
+batch_size: 128
+d_model: 128
+data_path: dataset
+dataset: dataset
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 1.0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+
+
+
+2026-11-29 12:07:24
+================ Hyperparameters ===============
+anormly_ratio: 0.98
+batch_size: 128
+d_model: 128
+data_path: dataset
+dataset: dataset
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 1.0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Extracting data for Graph Correlation...
+
+
+
+2026-11-29 12:07:50
+================ Hyperparameters ===============
+anormly_ratio: 0.98
+batch_size: 128
+d_model: 128
+data_path: dataset
+dataset: dataset
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 1.0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Extracting data for Graph Correlation...
+
+
+
+2026-11-29 12:08:00
+================ Hyperparameters ===============
+anormly_ratio: 0.98
+batch_size: 128
+d_model: 128
+data_path: dataset
+dataset: dataset
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 1.0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Extracting data for Graph Correlation...
+
+
+
+2026-11-29 12:29:13
+================ Hyperparameters ===============
+anormly_ratio: 0.98
+batch_size: 128
+d_model: 128
+data_path: dataset
+dataset: dataset
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 1.0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================
+Extracting data for Graph Correlation...
+
+
+
+2026-11-29 13:14:25
+================ Hyperparameters ===============
+anormly_ratio: 0.98
+batch_size: 128
+d_model: 128
+data_path: dataset
+dataset: SVDB
+devices: 0,1,2,3
+global_size: [15]
+gpu: 0
+graph_abs: 1
+graph_gate: 1.0
+graph_mode: auto
+graph_norm: 1
+graph_self_loops: 1
+graph_threshold: 0.5
+index: 137
+input_c: 1
+local_size: [5]
+loss_fuc: MSE
+lr: 0.0001
+mode: train
+model_save_path: checkpoints
+num_epochs: 3
+output_c: 1
+r: 0.5
+use_gpu: False
+use_graph: True
+use_multi_gpu: True
+win_size: 90
+====================  Train  ===================

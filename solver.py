@@ -1,8 +1,12 @@
 from model.RevIN import RevIN
 import time
+import os
+import numpy as np
+import torch
 from utils.utils import *
 from model.LTFAD import LTFAD
 from data_factory.data_loader import get_loader_segment
+from data_factory.graph_builder import build_graph, graph_summary
 from metrics.metrics import *
 import warnings
 
@@ -31,20 +35,99 @@ class Solver(object):
                                               win_size=self.win_size, mode='test', dataset=self.dataset)
         self.thre_loader = get_loader_segment(self.index, 'dataset/' + self.data_path, batch_size=self.batch_size,
                                               win_size=self.win_size, mode='thre', dataset=self.dataset)
+        use_gpu = bool(getattr(self, 'use_gpu', False)) and torch.cuda.is_available()
+        self.device = torch.device("cuda:0" if use_gpu else "cpu")
+        # ---- Sparse Graph Correlation: adjacency estimated from the training split ----
+        self.adj = self.build_graph()
         self.build_model()
-        self.device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
         if self.loss_fuc == 'MAE':
             self.criterion = nn.L1Loss()
         elif self.loss_fuc == 'MSE':
             self.criterion = nn.MSELoss()
             self.criterion_keep= nn.MSELoss(reduction='none')
+    def build_graph(self):
+        """Compute the sparse adjacency matrix from the train split."""
+        self.graph_enabled = bool(int(getattr(self, 'use_graph', 1)))
+        self.graph_threshold = float(getattr(self, 'graph_threshold', 0.5))
+        self.graph_k = int(getattr(self, 'graph_k', 0))  # Top-k sparsification
+        mode = getattr(self, 'graph_mode', 'auto')
+
+        if not self.graph_enabled or mode == 'off':
+            self.graph_mode = 'off'
+            print('Sparse graph correlation: DISABLED (baseline LTFAD)')
+            return None
+
+        if mode == 'auto':
+            mode = 'sensor' if self.input_c > 1 else 'temporal'
+        self.graph_mode = mode
+
+        print('Extracting data for Graph Correlation...')
+        train_data = self._collect_train_array()
+
+        adj_np = build_graph(
+            train_data,
+            mode=mode,
+            local_size=self.local_size,
+            global_size=self.global_size,
+            threshold=self.graph_threshold,
+            use_abs=bool(getattr(self, 'graph_abs', 1)),
+            self_loops=bool(getattr(self, 'graph_self_loops', 1)),
+            normalize=bool(getattr(self, 'graph_norm', 1)),
+            k=self.graph_k,
+        )
+        print('Sparse graph correlation: ENABLED (mode={}, threshold={})'.format(
+            mode, self.graph_threshold))
+        print(graph_summary(adj_np))
+
+        if not os.path.exists(self.model_save_path):
+            mkdir(self.model_save_path)
+        for name, a in adj_np.items():
+            np.save(os.path.join(self.model_save_path,
+                                 '{}_adjacency_{}.npy'.format(self.data_path, name)), a)
+
+        return {name: torch.tensor(a, dtype=torch.float32, device=self.device)
+                for name, a in adj_np.items()}
+
+    def _collect_train_array(self):
+        """Return the training split as a 2-D array [samples, channels].
+
+        The project loaders yield ``(window, label)`` pairs, so unpacking them
+        positionally is fragile (and iterating the shuffled loader would also
+        consume the RNG).  The loader's dataset already exposes the full,
+        standardised training split, which is what the correlation needs.
+        """
+        dataset = getattr(self.train_loader, 'dataset', None)
+        if dataset is not None and hasattr(dataset, 'train'):
+            return np.asarray(dataset.train, dtype=np.float32)
+
+        # Fallback: pull the first >=2-D tensor out of every batch.
+        train_data_list = []
+        for batch in self.train_loader:
+            if isinstance(batch, (list, tuple)):
+                for item in batch:
+                    if torch.is_tensor(item) and item.ndim >= 2:
+                        train_data_list.append(item.cpu().numpy())
+                        break
+            elif torch.is_tensor(batch):
+                train_data_list.append(batch.cpu().numpy())
+        if not train_data_list:
+            raise ValueError('No tensors found in train_loader for graph building')
+        return np.concatenate(train_data_list, axis=0)
+
     def build_model(self):
-        self.model = LTFAD(win_size=self.win_size, d_model=self.d_model, local_size=self.local_size, global_size=self.global_size, channel=self.input_c)
+        self.model = LTFAD(win_size=self.win_size, d_model=self.d_model, local_size=self.local_size,
+                           global_size=self.global_size, channel=self.input_c,
+                           use_graph=self.graph_enabled,
+                           graph_mode=getattr(self, 'graph_mode', 'sensor'),
+                           graph_gate=getattr(self, 'graph_gate', 1.0))
 
-        if torch.cuda.is_available():
-            self.model.cuda()
-
+        self.model.to(self.device)
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=self.lr)
+
+        total_params = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
+        graph_params = self.model.graph_parameter_count()
+        print('Parameters: total={}  graph={}  base={}'.format(
+            total_params, graph_params, total_params - graph_params))
 
     def run(self):
         for epoch in range(self.num_epochs):
@@ -126,7 +209,7 @@ class Solver(object):
         self.test()
 
     def train(self,x_local, x_global):
-        series, prior, series_1, prior_1 = self.model(x_local, x_global)
+        series, prior, series_1, prior_1 = self.model(x_local, x_global, self.adj)
         local_loss = 0.0
         global_loss = 0.0
         local_loss_1 = 0.0
@@ -211,7 +294,7 @@ class Solver(object):
                 x_global.append(in_num)
 
 
-            series, prior, series_1, prior_1 = self.model(x_local,x_global)
+            series, prior, series_1, prior_1 = self.model(x_local, x_global, self.adj)
             local_loss = 0.0
             global_loss = 0.0
             local_loss_1 = 0.0
@@ -302,7 +385,7 @@ class Solver(object):
                 x_global.append(in_num)
 
 
-            series, prior, series_1, prior_1 = self.model(x_local,x_global)
+            series, prior, series_1, prior_1 = self.model(x_local, x_global, self.adj)
             local_loss = 0.0
             global_loss = 0.0
             local_loss_1 = 0.0
@@ -397,7 +480,7 @@ class Solver(object):
                 x_local.append(in_size)
                 x_global.append(in_num)
 
-            series, prior, series_1, prior_1 = self.model(x_local, x_global)
+            series, prior, series_1, prior_1 = self.model(x_local, x_global, self.adj)
             local_loss = 0.0
             global_loss = 0.0
             local_loss_1 = 0.0

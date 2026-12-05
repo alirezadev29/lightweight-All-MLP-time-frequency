@@ -1,0 +1,1 @@
+@"C:\Users\Jaberi\Desktop\lightweight All-MLP time–frequency\venv\Scripts\python.exe" main.py --use_graph True --dataset SVDB --data_path SVDB --use_gpu False
