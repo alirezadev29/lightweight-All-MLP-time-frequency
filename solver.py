@@ -119,15 +119,33 @@ class Solver(object):
                            global_size=self.global_size, channel=self.input_c,
                            use_graph=self.graph_enabled,
                            graph_mode=getattr(self, 'graph_mode', 'sensor'),
-                           graph_gate=getattr(self, 'graph_gate', 1.0))
+                           graph_gate=getattr(self, 'graph_gate', 1.0),
+                           use_tf_gate=getattr(self, 'use_tf_gate', False),
+                           tf_gate_hidden=getattr(self, 'tf_gate_hidden', [16, 8]))
 
         self.model.to(self.device)
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=self.lr)
 
         total_params = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
         graph_params = self.model.graph_parameter_count()
-        print('Parameters: total={}  graph={}  base={}'.format(
-            total_params, graph_params, total_params - graph_params))
+        gate_params = self.model.tf_gate_parameter_count()
+        print('Parameters: total={}  graph={}  tf_gate={}  base={}'.format(
+            total_params, graph_params, gate_params,
+            total_params - graph_params - gate_params))
+
+    def _forward_model(self, x_local, x_global):
+        """Run the model and normalise the output to six tensors.
+
+        When the adaptive time-frequency gate is disabled the model returns
+        the original four tensors; the gated reconstruction then equals the
+        plain time-domain reconstruction, so the rest of the pipeline is
+        unchanged.
+        """
+        out = self.model(x_local, x_global, self.adj)
+        if len(out) == 6:
+            return out
+        series, prior, series_1, prior_1 = out
+        return series, prior, series_1, prior_1, series, prior
 
     def run(self):
         for epoch in range(self.num_epochs):
@@ -209,7 +227,7 @@ class Solver(object):
         self.test()
 
     def train(self,x_local, x_global):
-        series, prior, series_1, prior_1 = self.model(x_local, x_global, self.adj)
+        series, prior, series_1, prior_1, series_gated, prior_gated = self._forward_model(x_local, x_global)
         local_loss = 0.0
         global_loss = 0.0
         local_loss_1 = 0.0
@@ -217,8 +235,8 @@ class Solver(object):
         contr_loss = 0.0
         contr_loss_1 = 0.0
         for u in range(len(prior)):
-            local_loss += self.criterion(series[u],x_global[u])
-            global_loss += self.criterion(prior[u],x_local[u])
+            local_loss += self.criterion(series_gated[u], x_global[u])
+            global_loss += self.criterion(prior_gated[u], x_local[u])
             local_loss_1 +=self.criterion(series_1[u],x_global[u])
             global_loss_1 +=self.criterion(prior_1[u],x_local[u])
             contr_loss  += self.criterion(series[u],series_1[u])
@@ -294,7 +312,7 @@ class Solver(object):
                 x_global.append(in_num)
 
 
-            series, prior, series_1, prior_1 = self.model(x_local, x_global, self.adj)
+            series, prior, series_1, prior_1, series_gated, prior_gated = self._forward_model(x_local, x_global)
             local_loss = 0.0
             global_loss = 0.0
             local_loss_1 = 0.0
@@ -302,9 +320,9 @@ class Solver(object):
             contr_loss = 0.0
             contr_loss_1 = 0.0
             for u in range(len(prior)):
-                    local_loss += torch.sum(self.criterion_keep(series[u], x_global[u]),dim=-1)
+                    local_loss += torch.sum(self.criterion_keep(series_gated[u], x_global[u]),dim=-1)
                     local_loss_1 += torch.sum(self.criterion_keep(series_1[u], x_global[u]),dim=-1)
-                    global_loss += torch.sum(self.criterion_keep(prior[u],x_local[u]),dim=-1)
+                    global_loss += torch.sum(self.criterion_keep(prior_gated[u],x_local[u]),dim=-1)
                     global_loss_1 += torch.sum(self.criterion_keep(prior_1[u],x_local[u]),dim=-1)
                     contr_loss += torch.sum(self.criterion_keep(series[u],series_1[u]),dim=-1)
                     contr_loss_1 += torch.sum(self.criterion_keep(prior[u],prior_1[u]), dim=-1)
@@ -385,7 +403,7 @@ class Solver(object):
                 x_global.append(in_num)
 
 
-            series, prior, series_1, prior_1 = self.model(x_local, x_global, self.adj)
+            series, prior, series_1, prior_1, series_gated, prior_gated = self._forward_model(x_local, x_global)
             local_loss = 0.0
             global_loss = 0.0
             local_loss_1 = 0.0
@@ -393,9 +411,9 @@ class Solver(object):
             contr_loss = 0.0
             contr_loss_1 = 0.0
             for u in range(len(prior)):
-                local_loss += torch.sum(self.criterion_keep(series[u], x_global[u]), dim=-1)
+                local_loss += torch.sum(self.criterion_keep(series_gated[u], x_global[u]), dim=-1)
                 local_loss_1 += torch.sum(self.criterion_keep(series_1[u], x_global[u]), dim=-1)
-                global_loss += torch.sum(self.criterion_keep(prior[u],x_local[u]), dim=-1)
+                global_loss += torch.sum(self.criterion_keep(prior_gated[u],x_local[u]), dim=-1)
                 global_loss_1 += torch.sum(self.criterion_keep(prior_1[u],x_local[u]), dim=-1)
                 contr_loss += torch.sum(self.criterion_keep(series[u], series_1[u]), dim=-1)
                 contr_loss_1 += torch.sum(self.criterion_keep(prior[u], prior_1[u]), dim=-1)
@@ -423,6 +441,7 @@ class Solver(object):
         # (3) evaluation on the test set
         test_labels = []
         attens_energy = []
+        tf_gates = []
         for i, (input_data, labels) in enumerate(self.thre_loader):
             input = input_data.float().to(self.device)
 
@@ -480,7 +499,9 @@ class Solver(object):
                 x_local.append(in_size)
                 x_global.append(in_num)
 
-            series, prior, series_1, prior_1 = self.model(x_local, x_global, self.adj)
+            series, prior, series_1, prior_1, series_gated, prior_gated = self._forward_model(x_local, x_global)
+            if getattr(self.model, 'last_tf_gates', None) is not None:
+                tf_gates.append(self.model.last_tf_gates.detach().cpu())
             local_loss = 0.0
             global_loss = 0.0
             local_loss_1 = 0.0
@@ -488,9 +509,9 @@ class Solver(object):
             contr_loss = 0.0
             contr_loss_1 = 0.0
             for u in range(len(prior)):
-                local_loss += torch.sum(self.criterion_keep(series[u], x_global[u]), dim=-1)
+                local_loss += torch.sum(self.criterion_keep(series_gated[u], x_global[u]), dim=-1)
                 local_loss_1 += torch.sum(self.criterion_keep(series_1[u], x_global[u]), dim=-1)
-                global_loss += torch.sum(self.criterion_keep(prior[u],x_local[u]), dim=-1)
+                global_loss += torch.sum(self.criterion_keep(prior_gated[u],x_local[u]), dim=-1)
                 global_loss_1 += torch.sum(self.criterion_keep(prior_1[u],x_local[u]), dim=-1)
                 contr_loss += torch.sum(self.criterion_keep(series[u], series_1[u]), dim=-1)
                 contr_loss_1 += torch.sum(self.criterion_keep(prior[u], prior_1[u]), dim=-1)
@@ -508,6 +529,11 @@ class Solver(object):
             cri = metric.detach().cpu().numpy()
             attens_energy.append(cri)
             test_labels.append(labels)
+
+        if tf_gates:
+            g_mean = torch.cat(tf_gates, dim=0).mean(dim=0)
+            print('TF gate mean: time={:.4f}, freq={:.4f}'.format(
+                float(g_mean[0]), float(g_mean[1])))
 
         attens_energy = np.concatenate(attens_energy, axis=0).reshape(-1)
         test_labels = np.concatenate(test_labels, axis=0).reshape(-1)

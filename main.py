@@ -108,6 +108,11 @@ if __name__ == '__main__':
                         help='1: symmetric normalisation D^-1/2 (A+I) D^-1/2')
     parser.add_argument('--graph_k', type=int, default=0,
                         help='Top-k sparsification: keep only top-k strongest edges per sensor (0 = use threshold)')
+    # ---- Adaptive time-frequency gate (idea #2) ----
+    parser.add_argument('--use_tf_gate', type=str2bool, default=False,
+                        help='enable the input-dependent time/frequency gate (idea #2)')
+    parser.add_argument('--tf_gate_hidden', type=list_type, default=[16, 8],
+                        help='hidden layer sizes of the small adaptive gate MLP')
 
 
 

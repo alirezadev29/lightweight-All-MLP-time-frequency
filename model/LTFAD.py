@@ -6,6 +6,7 @@ from torch.nn.functional import dropout
 from torch.nn.functional import relu
 
 from model.graph_conv import GraphFeatureFusion
+from model.tf_gate import AdaptiveTFGate
 
 def complex_relu(input):
     return relu(input.real).type(torch.complex64)+1j*relu(input.imag).type(torch.complex64)
@@ -30,7 +31,8 @@ class MLP(nn.Module):
 
 class LTFAD(nn.Module):
     def __init__(self, win_size,d_model=256, local_size=[3, 5, 7],global_size=[3,5,7], channel=55,dropout=0.05, output_attention=True,
-                 use_graph=True, graph_mode='sensor', graph_gate=1.0):
+                 use_graph=True, graph_mode='sensor', graph_gate=1.0,
+                 use_tf_gate=False, tf_gate_hidden=(16, 8)):
         super(LTFAD, self).__init__()
         self.output_attention = output_attention
         self.local_size = local_size
@@ -98,10 +100,28 @@ class LTFAD(nn.Module):
         else:
             self.graph = None
 
+        # ------------------------------------------------------------------
+        # Innovation #2: adaptive time-frequency gating.
+        # A tiny MLP produces per-window softmax weights over the time and
+        # frequency branches.  Disabled by default (baseline unchanged).
+        # ------------------------------------------------------------------
+        self.use_tf_gate = bool(use_tf_gate)
+        self.last_tf_gates = None
+        if self.use_tf_gate:
+            hidden = list(tf_gate_hidden) + [16, 8]
+            self.tf_gate = AdaptiveTFGate(hidden_1=hidden[0], hidden_2=hidden[1])
+        else:
+            self.tf_gate = None
+
     def graph_parameter_count(self):
         if self.graph is None:
             return 0
         return sum(p.numel() for p in self.graph.parameters() if p.requires_grad)
+
+    def tf_gate_parameter_count(self):
+        if self.tf_gate is None:
+            return 0
+        return sum(p.numel() for p in self.tf_gate.parameters() if p.requires_grad)
 
     def FreMLP(self, x, r, i, rb, ib):
         """
@@ -196,6 +216,22 @@ class LTFAD(nn.Module):
 
         global_mean_1 = list(_flatten(global_mean_1))  # 3
         local_mean_1 = list(_flatten(local_mean_1))  # 3
+
+        if self.use_tf_gate and self.tf_gate is not None:
+            # Per-window adaptive weights over (time, frequency).
+            gates = self.tf_gate(in_size[0])           # [B, 2]
+            alpha_time = gates[:, 0].view(-1, 1, 1, 1)
+            alpha_freq = gates[:, 1].view(-1, 1, 1, 1)
+            self.last_tf_gates = gates.detach()
+            series_gated = [alpha_time * t + alpha_freq * f
+                            for t, f in zip(local_mean, local_mean_1)]
+            prior_gated = [alpha_time * t + alpha_freq * f
+                           for t, f in zip(global_mean, global_mean_1)]
+            if self.output_attention:
+                return (local_mean, global_mean, local_mean_1, global_mean_1,
+                        series_gated, prior_gated)
+            return None
+
         if self.output_attention:
             return local_mean, global_mean,local_mean_1, global_mean_1
         else:

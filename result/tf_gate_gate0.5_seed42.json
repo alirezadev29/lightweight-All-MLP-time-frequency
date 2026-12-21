@@ -1,0 +1,88 @@
+{
+  "gate": 0.5,
+  "seed": 42,
+  "tag": "idea2",
+  "use_tf_gate": true,
+  "tf_gate_hidden": [
+    16,
+    8
+  ],
+  "ratios": [
+    0.45,
+    0.5,
+    0.55
+  ],
+  "config": {
+    "win_size": 105,
+    "local_size": [
+      20
+    ],
+    "global_size": [
+      60
+    ],
+    "anormly_ratio": 0.45,
+    "batch_size": 128,
+    "num_epochs": 3,
+    "r": 0.3,
+    "d_model": 128,
+    "lr": 0.0001,
+    "use_gpu": false,
+    "gpu": 0,
+    "use_multi_gpu": true,
+    "devices": "0,1,2,3",
+    "loss_fuc": "MSE",
+    "index": 137,
+    "input_c": 1,
+    "output_c": 1,
+    "dataset": "SVDB",
+    "mode": "train",
+    "data_path": "SVDB",
+    "model_save_path": "checkpoints",
+    "use_graph": true,
+    "graph_mode": "auto",
+    "graph_threshold": 0.5,
+    "graph_gate": 0.5,
+    "graph_abs": 1,
+    "graph_self_loops": 1,
+    "graph_norm": 1,
+    "graph_k": 0,
+    "use_tf_gate": true,
+    "tf_gate_hidden": [
+      16,
+      8
+    ],
+    "seed": 42
+  },
+  "rows": [
+    {
+      "gate": 0.5,
+      "ratio": 0.45,
+      "seed": 42,
+      "use_tf_gate": true,
+      "accuracy": 0.9903022396173081,
+      "precision": 0.742462311557789,
+      "recall": 0.7103365384615384,
+      "f1": 0.726044226044226
+    },
+    {
+      "gate": 0.5,
+      "ratio": 0.5,
+      "seed": 42,
+      "use_tf_gate": true,
+      "accuracy": 0.9898238747553816,
+      "precision": 0.7224938875305623,
+      "recall": 0.7103365384615384,
+      "f1": 0.7163636363636363
+    },
+    {
+      "gate": 0.5,
+      "ratio": 0.55,
+      "seed": 42,
+      "use_tf_gate": true,
+      "accuracy": 0.9919765166340508,
+      "precision": 0.741901776384535,
+      "recall": 0.8533653846153846,
+      "f1": 0.7937395192845165
+    }
+  ]
+}
