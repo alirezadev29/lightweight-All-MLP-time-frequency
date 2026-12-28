@@ -166,12 +166,17 @@ def main():
             m = re.search(r'TF gate mean: time=([0-9.]+), freq=([0-9.]+)', log_text)
             return (float(m.group(1)), float(m.group(2))) if m else (None, None)
 
+        def graph_gate_eff(log_text):
+            m = re.search(r'Learned graph gate \(sigmoid\): ([0-9.]+)', log_text)
+            return float(m.group(1)) if m else None
+
         rows = []
         gate_t, gate_f = gate_means(first.get('log', ''))
         acc, prec, rec, f1 = first['value']
         rows.append(dict(ratio=ratios[0], accuracy=float(acc), precision=float(prec),
                          recall=float(rec), f1=float(f1),
-                         gate_time_mean=gate_t, gate_freq_mean=gate_f))
+                         gate_time_mean=gate_t, gate_freq_mean=gate_f,
+                         graph_gate_sigmoid=graph_gate_eff(first.get('log', ''))))
 
         for ratio in ratios[1:]:
             torch.set_rng_state(state['torch'])
@@ -186,7 +191,8 @@ def main():
             gate_t, gate_f = gate_means(chunk.getvalue())
             rows.append(dict(ratio=ratio, accuracy=float(acc), precision=float(prec),
                              recall=float(rec), f1=float(f1),
-                             gate_time_mean=gate_t, gate_freq_mean=gate_f))
+                             gate_time_mean=gate_t, gate_freq_mean=gate_f,
+                             graph_gate_sigmoid=graph_gate_eff(chunk.getvalue())))
     finally:
         sys.stdout = real_stdout
 

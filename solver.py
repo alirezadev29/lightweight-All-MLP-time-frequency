@@ -591,6 +591,11 @@ class Solver(object):
             "Accuracy : {:0.4f}, Precision : {:0.4f}, Recall : {:0.4f}, F-score : {:0.4f} ".format(accuracy, precision,
                                                                                                    recall, f_score))
 
+        if getattr(self.model, 'graph', None) is not None:
+            with torch.no_grad():
+                eff_gate = torch.sigmoid(self.model.graph.gate).item()
+            print('Learned graph gate (sigmoid): {:.4f}'.format(eff_gate))
+
         if self.data_path == 'UCR' or 'UCR_AUG':
             import csv
             with open('result/' + self.data_path + '.csv', 'a+') as f:

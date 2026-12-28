@@ -1,0 +1,87 @@
+{
+  "args": {
+    "dataset": "SKAB",
+    "ratios": "0.3",
+    "seed": 123,
+    "num_epochs": null,
+    "use_graph": 0,
+    "graph_threshold": 0.5,
+    "graph_k": 0,
+    "graph_gate": 0.0,
+    "graph_mode": "auto",
+    "use_tf_gate": 0,
+    "tf_gate_hidden": "16,8",
+    "tf_gate_temp": 1.0,
+    "tf_gate_balance": 0.0,
+    "tag": "skab_stage1_baseline_seed123",
+    "out": "result/skab_stage1_baseline_seed123.json"
+  },
+  "ratios": [
+    0.3
+  ],
+  "config": {
+    "win_size": 90,
+    "local_size": [
+      5
+    ],
+    "global_size": [
+      13
+    ],
+    "anormly_ratio": 0.3,
+    "batch_size": 128,
+    "num_epochs": 2,
+    "r": 0.1,
+    "d_model": 128,
+    "lr": 0.0001,
+    "use_gpu": false,
+    "gpu": 0,
+    "use_multi_gpu": true,
+    "devices": "0,1,2,3",
+    "loss_fuc": "MSE",
+    "index": 137,
+    "input_c": 8,
+    "output_c": 8,
+    "dataset": "SKAB",
+    "mode": "train",
+    "data_path": "SKAB",
+    "model_save_path": "checkpoints",
+    "use_graph": false,
+    "graph_mode": "auto",
+    "graph_threshold": 0.5,
+    "graph_gate": 0.0,
+    "graph_abs": 1,
+    "graph_self_loops": 1,
+    "graph_norm": 1,
+    "graph_k": 0,
+    "use_tf_gate": false,
+    "tf_gate_hidden": [
+      16,
+      8
+    ],
+    "tf_gate_temp": 1.0,
+    "tf_gate_balance": 0.0,
+    "seed": 123
+  },
+  "seed": 123,
+  "graph": null,
+  "parameters": {
+    "total": 14646,
+    "graph": 0,
+    "tf_gate": 0,
+    "base": 14646
+  },
+  "train_seconds": 342.8,
+  "total_seconds": 342.8,
+  "rows": [
+    {
+      "ratio": 0.3,
+      "accuracy": 0.9257495590828925,
+      "precision": 0.9894606323620583,
+      "recall": 0.798,
+      "f1": 0.8834763354553004,
+      "gate_time_mean": null,
+      "gate_freq_mean": null,
+      "graph_gate_sigmoid": null
+    }
+  ]
+}
