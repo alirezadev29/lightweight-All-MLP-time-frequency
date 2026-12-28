@@ -43,6 +43,16 @@ def build_graph(data, mode='auto', local_size=[5], global_size=[15], threshold=0
         if use_abs:
             corr = np.abs(corr)
 
+        # ---- Threshold sparsification (Idea #1) ----
+        # Keep only edges whose |correlation| is at least ``threshold``.
+        # Weak/near-zero correlations are removed before normalization.
+        # (Before this fix the ``threshold`` argument was silently ignored in
+        # sensor mode and only top-k sparsified the graph.)
+        if threshold is not None and threshold > 0:
+            keep = corr >= float(threshold)
+            np.fill_diagonal(keep, True)  # self-loops are handled just below
+            corr = corr * keep
+
         # ---- Sparse Graph Correlation (Idea #1): Top-k sparsification ----
         # Keep only the top-k strongest connections per sensor (row-wise),
         # while always preserving the self-loop (diagonal = 1).
