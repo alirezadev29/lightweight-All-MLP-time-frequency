@@ -113,6 +113,10 @@ if __name__ == '__main__':
                         help='enable the input-dependent time/frequency gate (idea #2)')
     parser.add_argument('--tf_gate_hidden', type=list_type, default=[16, 8],
                         help='hidden layer sizes of the small adaptive gate MLP')
+    parser.add_argument('--tf_gate_temp', type=float, default=1.0,
+                        help='softmax temperature of the adaptive gate (>1 = softer)')
+    parser.add_argument('--tf_gate_balance', type=float, default=0.0,
+                        help='weight of KL(p||Uniform) regulariser that discourages gate collapse')
 
 
 

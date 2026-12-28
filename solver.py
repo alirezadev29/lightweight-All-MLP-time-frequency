@@ -121,7 +121,8 @@ class Solver(object):
                            graph_mode=getattr(self, 'graph_mode', 'sensor'),
                            graph_gate=getattr(self, 'graph_gate', 1.0),
                            use_tf_gate=getattr(self, 'use_tf_gate', False),
-                           tf_gate_hidden=getattr(self, 'tf_gate_hidden', [16, 8]))
+                           tf_gate_hidden=getattr(self, 'tf_gate_hidden', [16, 8]),
+                           tf_gate_temp=getattr(self, 'tf_gate_temp', 1.0))
 
         self.model.to(self.device)
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=self.lr)
@@ -248,6 +249,14 @@ class Solver(object):
         contr_loss =  contr_loss/ len(prior)
         contr_loss_1 = contr_loss_1 / len(prior)
         loss = (local_loss + local_loss_1 + contr_loss) * self.r + (1 - self.r) * ( global_loss_1 + global_loss + contr_loss_1)
+        balance = float(getattr(self, 'tf_gate_balance', 0.0) or 0.0)
+        if balance > 0.0 and self.model.tf_gate is not None:
+            probs = getattr(self.model, 'last_tf_gate_probs', None)
+            if probs is not None:
+                # KL(p || Uniform(0.5, 0.5)) = sum p log(p / 0.5); minimising it
+                # discourages the gate from collapsing onto a single branch.
+                kl = (probs * (probs.clamp_min(1e-8).log() + np.log(2.0))).sum(dim=-1).mean()
+                loss = loss + balance * kl
         loss.backward()
         self.optimizer.step()
 

@@ -24,11 +24,12 @@ class AdaptiveTFGate(nn.Module):
 
     FEATURE_DIM = 12
 
-    def __init__(self, hidden_1=16, hidden_2=8):
+    def __init__(self, hidden_1=16, hidden_2=8, temperature=1.0):
         super(AdaptiveTFGate, self).__init__()
         self.fc1 = nn.Linear(self.FEATURE_DIM, int(hidden_1))
         self.fc2 = nn.Linear(int(hidden_1), int(hidden_2))
         self.fc3 = nn.Linear(int(hidden_2), 2)
+        self.temperature = float(temperature) if float(temperature) > 0 else 1.0
         # Start close to a neutral 50/50 blend, but keep a small non-zero
         # weight so every layer receives gradients from the first step.
         nn.init.normal_(self.fc3.weight, mean=0.0, std=0.01)
@@ -87,5 +88,5 @@ class AdaptiveTFGate(nn.Module):
         feats = self.summary_features(x)
         h = F.relu(self.fc1(feats))
         h = F.relu(self.fc2(h))
-        logits = self.fc3(h)
+        logits = self.fc3(h) / self.temperature
         return F.softmax(logits, dim=-1)  # [B, 2] -> (time, frequency)

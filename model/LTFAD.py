@@ -32,7 +32,7 @@ class MLP(nn.Module):
 class LTFAD(nn.Module):
     def __init__(self, win_size,d_model=256, local_size=[3, 5, 7],global_size=[3,5,7], channel=55,dropout=0.05, output_attention=True,
                  use_graph=True, graph_mode='sensor', graph_gate=1.0,
-                 use_tf_gate=False, tf_gate_hidden=(16, 8)):
+                 use_tf_gate=False, tf_gate_hidden=(16, 8), tf_gate_temp=1.0):
         super(LTFAD, self).__init__()
         self.output_attention = output_attention
         self.local_size = local_size
@@ -107,9 +107,12 @@ class LTFAD(nn.Module):
         # ------------------------------------------------------------------
         self.use_tf_gate = bool(use_tf_gate)
         self.last_tf_gates = None
+        self.last_tf_gate_probs = None
+        self.tf_gate_temp = float(tf_gate_temp) if float(tf_gate_temp) > 0 else 1.0
         if self.use_tf_gate:
             hidden = list(tf_gate_hidden) + [16, 8]
-            self.tf_gate = AdaptiveTFGate(hidden_1=hidden[0], hidden_2=hidden[1])
+            self.tf_gate = AdaptiveTFGate(hidden_1=hidden[0], hidden_2=hidden[1],
+                                          temperature=self.tf_gate_temp)
         else:
             self.tf_gate = None
 
@@ -223,6 +226,8 @@ class LTFAD(nn.Module):
             alpha_time = gates[:, 0].view(-1, 1, 1, 1)
             alpha_freq = gates[:, 1].view(-1, 1, 1, 1)
             self.last_tf_gates = gates.detach()
+            # kept with autograd graph for the optional balance regulariser
+            self.last_tf_gate_probs = gates
             series_gated = [alpha_time * t + alpha_freq * f
                             for t, f in zip(local_mean, local_mean_1)]
             prior_gated = [alpha_time * t + alpha_freq * f
