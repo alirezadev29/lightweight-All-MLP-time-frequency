@@ -143,6 +143,7 @@ def main():
 
         state = {}
         first = {}
+        original_test = solver.test
 
         def wrapped_test():
             state['torch'] = torch.get_rng_state()
@@ -150,7 +151,7 @@ def main():
             chunk = io.StringIO()
             sys.stdout = Tee(real_stdout, captured_log, chunk)
             try:
-                result = solver.test()
+                result = original_test()
             finally:
                 sys.stdout = Tee(real_stdout, captured_log)
             first['value'] = result
@@ -179,7 +180,7 @@ def main():
             chunk = io.StringIO()
             sys.stdout = Tee(real_stdout, captured_log, chunk)
             try:
-                acc, prec, rec, f1 = solver.test()
+                acc, prec, rec, f1 = original_test()
             finally:
                 sys.stdout = Tee(real_stdout, captured_log)
             gate_t, gate_f = gate_means(chunk.getvalue())
